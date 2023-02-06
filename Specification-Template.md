@@ -4,7 +4,7 @@ Name:
 
 Affiliation: 
 
-Target/Actual Release Date:
+Target/Actual Release Date/Project Milestone (delete as appropriate):
 
 Reviewers:
 
