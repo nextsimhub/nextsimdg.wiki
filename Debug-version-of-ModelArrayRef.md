@@ -13,18 +13,8 @@ GitHub Issue: #240
 ---
 1. [Introduction](#introduction)
 2. [Requirements](#requirements)
-    1. [Architectural](#architectural-requirements)
-    2. [Functional](#functional-requirements)
-    3. [Other](#other-requirements)
 3. [Functional](#functional)
     1. [Build](#build)
-    2. [Configuration](#config)
-    3. [Run](#run)
-4. [Architectura](#architectural)
-    1. [CMake and Build](#cmake)
-    2. [Design Details](#design-details)
-5. [Implementation](#implementation)
-6. [Integration](#integration)
 7. [Test Specification](#test-specification)
 8. [Documentation Impact](#documentation-impact)
 ---
