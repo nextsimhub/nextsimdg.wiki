@@ -6,3 +6,6 @@ Feature Specifications By Component
 
 - General IO
    - [Restart file frequency specification](https://github.com/nextsimdg/nextsimdg/wiki/Restart-file-output-specification)
+
+- Developer Tools
+   - [Debug version of ModelArrayRef](https://github.com/nextsimdg/nextsimdg/wiki/Debug-version-of-ModelArrayRef)
