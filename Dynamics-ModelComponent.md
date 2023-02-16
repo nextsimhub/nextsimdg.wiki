@@ -1,4 +1,4 @@
-# The Dynamics ModelComponent
+# The DGDynamics ModelComponent
 
 Name: Tim Spain
 
@@ -43,7 +43,7 @@ Things to include:
 -->
 ## Requirements 
 
-The new Dynamics ModelComponent must be able to set the data of the lower level dynamics class from the data provided in the restart input file. In common with other ModelComponent derived classes, this will arrive through an implementation of the `setData()` virtual function. The data will be provided as ModelArrays of types DG, DGSTRESS and CG.
+The new DGDynamics ModelComponent must be able to set the data of the lower level dynamics class from the data provided in the restart input file. In common with other ModelComponent derived classes, this will arrive through an implementation of the `setData()` virtual function. The data will be provided as ModelArrays of types DG, DGSTRESS and CG.
 
 As with the other ModelComponents, an update function will be needed to advance the dynamics by one long timestep. There will be three steps within the update function:
 1. Copy the finite volume (DG0) components of fields such as ice thickness, ice concentration, damage and so on.
@@ -51,6 +51,8 @@ As with the other ModelComponents, an update function will be needed to advance 
 3. Copy the updated finite volume (DG0) components back to the arrays used by the thermodynamics portion of the model.
 
 The fields shared by the dynamics will probably have to include the full DG arrays of the data so that these can be accessed for output. This will mean that additional ProtectedArray entries need to be introduced into ModelComponent to refer to these DG arrays. These might be named H_ICE_DG &c.
+
+Additional functions in the DGModelArray and CGModelArray family will also be required, in order to copy only the DG0 (finite volume) component of a ModelArray to and from DGVector and CGVector instances.
 
 <!--
 Record the results of any requirements analysis here. It should fully specify what a complete feature looks like. This text can then be consulted when future changes to the codebase may have impact on this feature and developers can avoid introducing a regression. Capture any current pain points experienced by users (or developers) and outline how this feature intends to remove them.
@@ -80,6 +82,16 @@ Details on how it impacts configuration/input files
 Details on how it impacts the overall package workflow as well as any changes to the system state, including terminal/file IO or other UI changes. 
 
 ## Architectural
+
+As a subclass of ModelComponent, the DGDynamics Component class needs to implement a few virtual functions
+### `getName()`
+Returns `"DGDynamics"`.
+### `setData()`
+Set data needs to receive ModelArray data. It should be capable of initializing all the DG components in the arrays required for the dynamics even if the supplied fields are Type::H only, that is contain only the DG0 finite volume component. The function should also throw if the required fields are not found in the supplied DataMap.
+### `getState()` and `getState(const OutputLevel&)`
+These functions should return all the components of the data, passing them back as Type::DG, Type::DGSTRESS and Type::CG ModelArrays.
+### `update(const TimestepTime&)`
+In common with most ModelComponent subclasses, there will be an update function, which is not a virtual function. This will copy the necessary data from ModelArrayRef objects pointing at the data in the rest of the model. Then the dynamics and advection are advanced by many advection timesteps to reach the length of a thermodynamics (long) timestep. The updated DG0 terms are then copied back into the shared ModelArrays.
 
 Here we explain how the code is architected and interacts with other components. If you're using a well known design pattern or introducing a new class you should explain why the choice is being made and how it relates to the existing hierarchy and data structures.
 
