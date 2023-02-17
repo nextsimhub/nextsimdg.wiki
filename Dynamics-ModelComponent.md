@@ -93,6 +93,8 @@ These functions should return all the components of the data, passing them back 
 ### `update(const TimestepTime&)`
 In common with most ModelComponent subclasses, there will be an update function, which is not a virtual function. This will copy the necessary data from ModelArrayRef objects pointing at the data in the rest of the model. Then the dynamics and advection are advanced by many advection timesteps to reach the length of a thermodynamics (long) timestep. The updated DG0 terms are then copied back into the shared ModelArrays.
 
+Since the object needs to hold the full DGVectors of the dynamics variables, the main part of the calculation is contained in a class in the dynamics subdirectory, DGDynamicsKernel. 
+<!--
 Here we explain how the code is architected and interacts with other components. If you're using a well known design pattern or introducing a new class you should explain why the choice is being made and how it relates to the existing hierarchy and data structures.
 
 This is the place to include UML diagrams (if using).
@@ -102,10 +104,11 @@ You should fully describe any limitations that this feature will introduce or an
 You should lay out the specification for any internal code interfaces here. 
 
 You should specify the impact your feature will have on other components. 
-
+-->
 
 ## Integration
 
+The Dynamics component will take ownership of some of the data arrays currently in PrognosticData, such as the ice thickness and ice concentration. But will it?
 This section should outline how the feature relates to existing code on a system-level and any exisiting workflows or third-party software used by developers or users. This is a good place for flowcharts of proposed workflows for your finished feature. 
 
 Information about any dependencies with specific information about how they depend on one another could also be captured here. A good example would be to note which outputs from an external program are being supplied as inputs to the main program and how your feature accesses that. You could mention I/O during operation or you could talk about any post-processing steps.
