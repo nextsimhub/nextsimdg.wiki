@@ -11,4 +11,4 @@ Components
 - [XIOS](#xios)
 
 ## XIOS
-XIOS Integration
+[XIOS IO Integration](https://github.com/nextsimdg/nextsimdg/wiki/XIOS-Integration)
