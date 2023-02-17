@@ -1,8 +1,8 @@
 [neXtSIM\_DG Wiki Home](https://github.com/nextsimdg/nextsimdg/wiki)
 
 Feature Specifications By Component
-- [XIOS](https://github.com/nextsimdg/nextsimdg/wiki/Feature-Specifications)
-    - [XIOS Integration](https://github.com/nextsimdg/nextsimdg/wiki/Feature-Specifications)
+- [XIOS](https://github.com/nextsimdg/nextsimdg/wiki/Feature-Specifications#XIOS)
+    - [XIOS Integration](https://github.com/nextsimdg/nextsimdg/wiki/XIOS-Integration)
 
 - General IO
    - [Restart file frequency specification](https://github.com/nextsimdg/nextsimdg/wiki/Restart-file-output-specification)
