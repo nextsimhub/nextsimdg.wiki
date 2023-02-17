@@ -1,8 +1,12 @@
 # XIOS: Asyncronous Read/Write for Nextsim-DG
 
-16th January 2023
+17th February 2023
 
 Dr Alexander R. Smith, University of Cambridge
+
+Target Release Date: Spring 2023 (MVP)
+
+Reviewers: Tim Spain (Core Impact), Kacper Kornet (MPI Integration)
 
 Issue Number: #212
 
