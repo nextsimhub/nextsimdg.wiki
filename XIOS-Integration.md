@@ -1,0 +1,131 @@
+# XIOS: Asyncronous Read/Write for Nextsim-DG
+
+16th January 2023
+
+Dr Alexander R. Smith, University of Cambridge
+
+Issue Number: #212
+
+---
+Contents
+1. [Introduction](#introducton)
+2. [Requirements](#requirements)
+    1. [XIOS](#xios)
+    2. [Nextsim-DG](#nextsim-dg)
+3. [Functional Design](#functional-design)
+    1. [Build](#build)
+    2. [Config File](#config-file)
+    3. [Run](#run)
+4. [Architectural Design](#architectural-design)
+    1. [CMake](#cmake)
+5. [Implementation](#implementation)
+6. [Integration](#integration)
+
+---
+
+## Introducton
+
+Nextsim-DG currently reads in information and outputs data to and from NetCDF files using the NetCDF library, netcdf-cxx4. Read occurs during model initialization and write occurs at the end of each dynamics step and at the end of the simulation. However it is believed that using XIOS to perform the write at the end of the dynamics step will improve performance. It will do this:
+
+- By enabling asyncronous writing to a single file, we no longer require all calculations to have been completed in every grid cell. When MPI is enabled, we will be able to split the surface into grid cells and distribute the calculations across processors/nodes. Similarly, with XIOS, we are able to distribute the write task across the grid using the XIOS API e.g. xios_send_field. There is no syncronisation required by XIOS before writing and it leaverages NetCDF-Parallel/HDF5 to enable asynconrous write. Calculations can therefore continue while other grid cells play catch-up. 
+
+- 
+
+The intention is to later enable coupling between different simulations/model components and this may alter the data access requirements of Nextsim-DG. **It is unclear to me how this transfer will take place --- does it leverage of bypass XIOS?**
+
+There are some outstanding questions which will affect the ultimate speed-up gained by leveraging XIOS:
+
+1. Is the dynamics or the read/write the rate limiting step? If read/write at the end of a dynamics step is causing performance issues, we would expect to see reduction in runtime. If dynamics calculations are the limiting step, we may expect to see a more complex scaling.
+
+After implementation we should take the corresponding actions:
+
+1. Assess the scaling relationship between ompute time and number of nodes for
+    - Regular grid of intended scale
+    - Grid created with the domain decompositon tool (designed to balance load)
+
+We should also:
+1. Verify the XIOS scaling claim
+
+## Requirements
+### XIOS
+
+XIOS runs on Linux and Mac using GCC and specific X64 architectures. A full list of architectures is available (see '[Functional Design: Build](#build)' section for details)
+
+### Nextsim-DG
+
+We require that XIOS 
+
+- must not become a compulsory dependency at this stage and, in the event that a user does not supply access to XIOS during build, we revert back to previous functionality. 
+
+- All current Nextsim-DG outputs --- a log file, a diagnostic file and a restart file --- should be output via methods which leverage XIOS.
+
+- Initialisation of ModelState is performed in model class. In principle, this change could be performed without impacting this. The MVP does not require this. **Decision point: Do we want/need this in final product?**
+
+- Must be enabled/disabled by a parameter in the config file under it's own \'\[Xios\]\' heading
+
+## Design
+### Functional Design
+
+#### Build
+
+Users will need to download XIOS from the SVN server and create a local build. We will provide commands in the documentation. This is similar to how we require users to provide other dependencies e.g. Catch2. XIOS's build requires user to specify what system they are running on --- when running make_xios you must also specify the --arch flag, e.g. for a basic linux you might use:
+
+` ./make_xios --arch GCC_LINUX`
+
+Where the full list of architectures is available at 
+
+` ./make_xios --avail `
+
+So while we can update Nextsim-DG documentation to include the extra download and build step, the XIOS build step requires users to specify a flag on the command line. If their system is not in the list provided by XIOS, then the user will need to create a custom file to specify their system for XIOS and provide that filename when using the --arch flag.
+
+XIOS is built using FCM and therefore does not leave a .cmake file specifying how the library build was configured. This makes the find_package process in our CMake less streamlined than with Catch2. Initially, we will require users to set XIOS_DIR either an environment variable specifying build details (XIOS lib/ folder, inc/ folder) or add this to the cmake command line arguments. We will then provide a FindXios.cmake file in a cmake/ directory under the top nextsim directory and this will respond to the environment variables set by the user and will enable CMakeLists to include and link against XIOS. 
+
+#### Config File
+
+Users will be able to enable XIOS  via a flag in the config file. Default behaviour when this flag is not included (but XIOS is available in the build) is set to false. **Decision point: What do we want here?**
+
+#### Run
+
+### Arcitectural
+
+#### CMake
+
+New cmake folder for the FindXios.cmake file. Suggest that this should replace the build folder and should/could be tied in with the change to simplify the CMake configuration. 
+
+Outstanding questions: 
+
+ - After implementation, what is the best way of enabling use of Nextsim-DG when XIOS cannot be installed or built or linked correctly? 
+
+## Implementation
+
+Implementing XIOS functionality in a seperate IO handler class allows the code's purpose to be clearly defined and prevents bloat. Access to XIOS functionality should ordinarily be via the existing methods and a flag in the config file (or failure to build with the XIOS library) will determine if read/write is via XIOS.
+
+XIOS handler class will be in core/, and due to the above, dynamics and physics will not depend on the class.
+
+XIOS class will be created and maintained by model (or an adjacent) class.
+
+XIOS handler will need to be able to process information regarding the grid-processor distribution and creates a dependency on the MPI feature. 
+
+
+## Integration
+
+To be added
+
+## Test Specification
+
+We will want tests which both verify that the XIOS library has been installed correctly by the user and doesn't produce errors at runtime and also verifies that our usage of XIOS is and continues to be correct and performing functionality/behaviours as we had intended.
+
+Unit Tests:
+- XIOS C++ Demo run inside Catch2 as part of Nextsim test suite
+    - Does it run? Np=1,2,3
+    - Can we recreate a 'golden' output file for a demo grid
+    - Can we modify data and query it?
+
+Integration Tests:
+
+- Feature Control/Access Switch
+    - Can we control useage of XIOS via switch(es) in the config file? Do outputs match in both cases?
+    - Can we compile XIOS when not linked during build?
+
+- Dump Model Data
+    - Can we run the model for each grid type and produce the 'golden' output file (restart.nc)?
