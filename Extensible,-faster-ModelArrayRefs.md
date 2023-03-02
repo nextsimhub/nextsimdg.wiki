@@ -31,6 +31,16 @@ GitHub Issue: #249
 
 ## Introduction
 
+The current implementation of ModelArrayRef has two outstanding problems:
+
+1. The set of possible referents is limited to whatever is listed in the ProtectedArray and SharedArray enums.
+2. There is an additional dereference to get the position of the referenced array in the big array of pointers.
+
+The main issue with problem 1 is that it limits the ability of future researchers to add new fields that can be shared by the ModelArrayRef mechanism. If a future researcher wishes to add young ice parameters, then they would have to add HICE_YOUNG, CICE_YOUNG &c. to the enum in order to use the ModelArrayRef class to share the data throughout the model.
+
+If the key used to access the referenced data was a string, then the value could be much more arbitrary, albeit at the risk of name clashes. Also, if the key is being changed to a string, then since the underlying store is to be changed, the additional dereference could be eliminated.
+
+<!--
 High-level description of your feature. 
 
 Things to include:
@@ -39,9 +49,19 @@ Things to include:
 - Comment on how it will impact other code components and users
 - A list of limitations that this feature removes or introduces
 - Summaries of the below sections
+-->
 
 ## Requirements 
 
+The new implementation should work as similarly to the current implementation as possible, though if the amount of boilerplate code could be reduced, then all the better.
+
+A reference must be able to be created either before or after a data array is registered.
+
+The key for referencing an array should be a string or similar text type, set at the declaration of the variable. This allows rapid inspection of what data a given `ModelComponent` will have access to.
+
+The data structure should provide access directly to a pointer to the target data, rather than relying directly on a central store of pointers, as the current implementation does.
+
+<!--
 Record the results of any requirements analysis here. It should fully specify what a complete feature looks like. This text can then be consulted when future changes to the codebase may have impact on this feature and developers can avoid introducing a regression. Capture any current pain points experienced by users (or developers) and outline how this feature intends to remove them.
 
 You should be able to turn this into a numbered list of requirements which you can use to inform your test specification. e.g.
@@ -50,8 +70,24 @@ You should be able to turn this into a numbered list of requirements which you c
 2. Users must be able to enable/disable this feature via the config file 
 3. If dependency U or V are missing during build we default to previous behaviour
 4. Enabling this feature should improve computation time under conditons A,B,C
+-->
 
 ## Functional
+
+Register an array `data` as the data source for a given `TextTag` key `field` with read-write permission `RW` to a data store object `store`:
+```
+store.registerArray(field, &data, RW);
+```
+Alternatively, read-only permission can be permitted as either `RO` or by default:
+```
+store.registerArray(field, &data, RO);
+store.registerArray(field, &data);
+```
+
+To reference some data, declare a `ModelArrayRef` `dataRef` with the correct key, which is a `TextTag` class `field` with read-write access `RW`:
+```
+ModelArrayRef<field, RW> dataRef;
+```
 
 Here we explain how a user will interact with the feature. 
 
