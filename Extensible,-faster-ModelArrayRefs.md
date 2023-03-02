@@ -17,9 +17,6 @@ GitHub Issue: #249
     2. [Functional](#functional-requirements)
     3. [Other](#other-requirements)
 3. [Functional](#functional)
-    1. [Build](#build)
-    2. [Configuration](#config)
-    3. [Run](#run)
 4. [Architectura](#architectural)
     1. [CMake and Build](#cmake)
     2. [Design Details](#design-details)
@@ -74,7 +71,7 @@ You should be able to turn this into a numbered list of requirements which you c
 
 ## Functional
 
-Register an array `data` as the data source for a given `TextTag` key `field` with read-write permission `RW` to a data store object `store`:
+Register an array `data` as the data source for a given `TextTag` key `field` with read-write permission `RW` to a `MARStore` object `store`:
 ```
 store.registerArray(field, &data, RW);
 ```
@@ -89,6 +86,27 @@ To reference some data, declare a `ModelArrayRef` `dataRef` with the correct key
 ModelArrayRef<field, RW> dataRef;
 ```
 
+As with the registration, read only access can be explicitly specified as `RO`, or left unspecified as the default:
+```
+ModelArrayRef<field, RO> dataRef;
+ModelArrayRef<field> dataRef;
+```
+
+Before the data can be accessed, the reference needs to obtain the pointer from the store. This is done by passing a reference to a `MARStore` object to the constructor. For the above object `dataRef` and store object `store` the constructor is:
+```
+dataRef(store);
+```
+or
+```
+ModelArrayRef<field, RW> dataRef(store);
+```
+when declared outside an object member variable.
+
+In common with the old implementation, the `ModelArrayRef` class should provide indexing and basic arithmetic operators to act directly on the data. The indexing can be 1-dimensional using the `[]` operator, multi-dimensional by using several arguments in the `()` operator (at least three dimensions supported) or multi-dimensional by using a `ModelArray::MultiDim` object. Direct access to the `ModelArray` data will be possible through the `data()` function. Finally, for all other uses, a reference to the underlying data is obtained using the user cast `operator ModelArray&` (either `const` or non-`const` as appropriate).
+
+The template class should respect the read-only or read-write data access by providing only `const` reference access through `ModelArrayRef`s declared as `RO` and non-`const` references when declared as `RW`. This could be achieved by partial template specialization.
+
+<!--
 Here we explain how a user will interact with the feature. 
 
 You should lay out the specification for any external interface or control here (e.g. an API call or a config file parameter and how you turn it on or off and ).
@@ -96,15 +114,39 @@ You should lay out the specification for any external interface or control here 
 You should describe how the computer's state will change when running this feature and how a user will experience that. Is something printed to terminal or written to file? Does a new window appear? How are users signposted to the write location? 
 
 This may affect
-
+-->
 ### Build
+The class is templated, and so must be defined in a header. As long as the header is included correct the building of exectuables will change transparently.
+<!--
 Details on how it impacts build/compile workflows. Does the user need to provide any flags, BYOS, etc...
+-->
+<--
 ### Configuration
 Details on how it impacts configuration/input files
+-->
+<!--
 ### Run
 Details on how it impacts the overall package workflow as well as any changes to the system state, including terminal/file IO or other UI changes. 
-
+-->
 ## Architectural
+
+The `ModelArrayRef` class itself is rather lightweight. It stores the reference to the data in the form of a pointer to a `ModelArray`. It also holds a reference to the instance of `MARStore` that it uses for its references. This is held to allow the removal of dead references within the destructor. The 
+
+Most of the detail is handled by the `MARStore` class, which holds the references and can assign them if a new data source is registered.
+A `MARStore` object consists of four `std::unordered_map`s. Two are of the type `std::unordered_map<std::string, ModelArray*>`, `storeRO` `storeRW`. These hold a mapping from the text name to the pointer to the `ModelArray` object which holds that data. The RO or RW access specifier depends on which access type the data was registered with.
+
+The second pair of `unordered_map`s are of a type that allows multiple entries for a given key and have a data type of a pointer to a pointer to a `ModelArray`. These hold a list of all references referring to a given field name key. When a new array of that type is registered, all values connected to that key have their contents replaced by the new `ModelArray` address.
+
+The generally accessible interface of MARStore is the `registerArray()` function. This has signature 
+```
+void registerArray(const std::string& field, ModelArray* ptr, bool isReadWrite = false)
+```
+Calling this function will allow the array at the address `ptr` to be registered to all waiting and future `ModelArrayRef`s associated with that key. The access specification controls what any reference can do with the pointed-to array. An array registered as `RO` will only be accessible by `ModelArrayRef`s that are themselves `RO` read-only. Attempting to reference an array registered as `RO` via a `ModelArrayReference` that is designated `RW` will result in a segmentation fault when access is attempted, and no array pointer is ever defined.
+
+
+
+To prevent memory problems including leaking memory, the store class provides a method to remove `ModelArrayRef` reference addresses from the list of references to update when a new array is registered. 
+
 
 Here we explain how the code is architected and interacts with other components. If you're using a well known design pattern or introducing a new class you should explain why the choice is being made and how it relates to the existing hierarchy and data structures.
 
