@@ -120,7 +120,7 @@ The class is templated, and so must be defined in a header. As long as the heade
 <!--
 Details on how it impacts build/compile workflows. Does the user need to provide any flags, BYOS, etc...
 -->
-<--
+<!--
 ### Configuration
 Details on how it impacts configuration/input files
 -->
