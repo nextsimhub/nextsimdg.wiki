@@ -17,10 +17,9 @@ GitHub Issue: #249
     2. [Functional](#functional-requirements)
     3. [Other](#other-requirements)
 3. [Functional](#functional)
-4. [Architectura](#architectural)
+4. [Architectural](#architectural)
     1. [CMake and Build](#cmake)
     2. [Design Details](#design-details)
-5. [Implementation](#implementation)
 6. [Integration](#integration)
 7. [Test Specification](#test-specification)
 8. [Documentation Impact](#documentation-impact)
@@ -143,11 +142,9 @@ void registerArray(const std::string& field, ModelArray* ptr, bool isReadWrite =
 ```
 Calling this function will allow the array at the address `ptr` to be registered to all waiting and future `ModelArrayRef`s associated with that key. The access specification controls what any reference can do with the pointed-to array. An array registered as `RO` will only be accessible by `ModelArrayRef`s that are themselves `RO` read-only. Attempting to reference an array registered as `RO` via a `ModelArrayReference` that is designated `RW` will result in a segmentation fault when access is attempted, and no array pointer is ever defined.
 
-
-
 To prevent memory problems including leaking memory, the store class provides a method to remove `ModelArrayRef` reference addresses from the list of references to update when a new array is registered. 
 
-
+<!--
 Here we explain how the code is architected and interacts with other components. If you're using a well known design pattern or introducing a new class you should explain why the choice is being made and how it relates to the existing hierarchy and data structures.
 
 This is the place to include UML diagrams (if using).
@@ -157,17 +154,49 @@ You should fully describe any limitations that this feature will introduce or an
 You should lay out the specification for any internal code interfaces here. 
 
 You should specify the impact your feature will have on other components. 
-
+-->
 
 ## Integration
 
+The largest integration concern is changing existing code from the old `ModelArrayRef` to the new. Each line of code relating to the old class has an equivalent with the new class.
+
+Registering an array was
+```
+store[static_cast<size_t>(enum)] = &array;
+```
+and becomes
+```
+store.registerArray(tag, &array);
+```
+
+Defining a `ModelArrayRef` was
+```
+ModelArrayRef<enum, oldStore> ref;
+```
+and becomes
+```
+ModelArrayRef<tag> ref;
+```
+
+The constructor in both cases remains
+```
+ref(store);
+```
+though the store class is very different.
+
+The largest change in integrating the new version of the `ModelArrayRef` is converting from the enum to the TextTag for indicating which array is to be registered or referenced.
+
+<!--
 This section should outline how the feature relates to existing code on a system-level and any exisiting workflows or third-party software used by developers or users. This is a good place for flowcharts of proposed workflows for your finished feature. 
 
 Information about any dependencies with specific information about how they depend on one another could also be captured here. A good example would be to note which outputs from an external program are being supplied as inputs to the main program and how your feature accesses that. You could mention I/O during operation or you could talk about any post-processing steps.
-
+-->
 
 ## Test Specification
 
+The `ModelArrayRef_test` also needs to be converted from the old class to the new.
+
+<!--
 Using the list of requirements generated earlier, you should be able to write a list of test objecives which provide a high-level definition or summary of corresponding tests that you will provide with your pull request (or an a follow-up issue, linked to an issue number and submitted within the code itself). E.g. 
 
 1. Initialize component and verify that file was created following call to method X
@@ -178,10 +207,14 @@ Using the list of requirements generated earlier, you should be able to write a 
 In addition to tests for any special cases that arose during development (e.g. for different variables types, magic numbers of cores/nodes or race conditions where unavoidable).
 
 Ths section of the specification not replace comments that are included at the top of each test which should describe how the test functions. However it should provide enough context such that a future developer could determine if it is safe to remove or modify a particular test.
-
+-->
 
 ## Documentation Impact
 
+The new system of referencing data through the model needs to be documented.
+
+<!--
 For anything which is designed to or indirectly affects the user experience or removes or adds a limitation to the capability of the code, a corresponding change should be made to the documentation. 
 
 This a good place to note any like impact on the documentation and can be discussed at design review and during the pull request review stage.
+-->
