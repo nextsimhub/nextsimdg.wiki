@@ -9,3 +9,6 @@ Feature Specifications By Component
 
 - Developer Tools
    - [Debug version of ModelArrayRef](https://github.com/nextsimdg/nextsimdg/wiki/Debug-version-of-ModelArrayRef)
+
+- Model Architecture
+  - [Extensible, faster ModelArrayRefs](https://github.com/nextsimdg/nextsimdg/wiki/Extensible,-faster-ModelArrayRefs
