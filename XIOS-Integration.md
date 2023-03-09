@@ -12,7 +12,7 @@ Issue Number: #212
 
 ---
 Contents
-1. [Introduction](#introducton)
+1. [Introduction](#introduction)
 2. [Requirements](#requirements)
     1. [XIOS](#xios)
     2. [Nextsim-DG](#nextsim-dg)
@@ -27,15 +27,15 @@ Contents
 
 ---
 
-## Introducton
+## Introduction
 
-Nextsim-DG currently reads in information and outputs data to and from NetCDF files using the NetCDF library, netcdf-cxx4. Read occurs during model initialization and write occurs at the end of each dynamics step and at the end of the simulation. However it is believed that using XIOS to perform the write at the end of the dynamics step will improve performance. It will do this:
+Nextsim-DG currently reads in information and outputs data to and from NetCDF files using the NetCDF library, netcdf-cxx4. Read occurs during model initialisation and write occurs at the end of each dynamics step and at the end of the simulation. However it is believed that using XIOS to perform the write at the end of the dynamics step will improve performance. It will do this:
 
-- By enabling asyncronous writing to a single file, we no longer require all calculations to have been completed in every grid cell. When MPI is enabled, we will be able to split the surface into grid cells and distribute the calculations across processors/nodes. Similarly, with XIOS, we are able to distribute the write task across the grid using the XIOS API e.g. xios_send_field. There is no syncronisation required by XIOS before writing and it leaverages NetCDF-Parallel/HDF5 to enable asynconrous write. Calculations can therefore continue while other grid cells play catch-up. 
+- By enabling asynchronous writing to a single file, we no longer require all calculations to have been completed in every grid cell. When MPI is enabled, we will be able to split the surface into grid cells and distribute the calculations across processors/nodes. Similarly, with XIOS, we are able to distribute the write task across the grid using the XIOS API e.g. xios_send_field. There is no synchronisation required by XIOS before writing and it leverages NetCDF-Parallel/HDF5 to enable asynchronous write. Calculations can therefore continue while other grid cells play catch-up. 
 
 - 
 
-The intention is to later enable coupling between different simulations/model components and this may alter the data access requirements of Nextsim-DG. **It is unclear to me how this transfer will take place --- does it leverage of bypass XIOS?**
+The intention is to later enable coupling between different simulations/model components and this may alter the data access requirements of Nextsim-DG. **Seek further clarification**
 
 There are some outstanding questions which will affect the ultimate speed-up gained by leveraging XIOS:
 
@@ -43,9 +43,9 @@ There are some outstanding questions which will affect the ultimate speed-up gai
 
 After implementation we should take the corresponding actions:
 
-1. Assess the scaling relationship between ompute time and number of nodes for
+1. Assess the scaling relationship between compute time and number of nodes for
     - Regular grid of intended scale
-    - Grid created with the domain decompositon tool (designed to balance load)
+    - Grid created with the domain decomposition tool (designed to balance load)
 
 We should also:
 1. Verify the XIOS scaling claim
@@ -59,13 +59,17 @@ XIOS runs on Linux and Mac using GCC and specific X64 architectures. A full list
 
 We require that XIOS 
 
-- must not become a compulsory dependency at this stage and, in the event that a user does not supply access to XIOS during build, we revert back to previous functionality. 
+1. Must not become a compulsory dependency at this stage and, in the event that a user does not link against XIOS during build, we revert back to previous functionality. 
 
-- All current Nextsim-DG outputs --- a log file, a diagnostic file and a restart file --- should be output via methods which leverage XIOS.
+2. Can create Nextsim-DG data outputs --- a diagnostic file and a restart file --- should be output via methods which leverage XIOS and match current outputs. Production of the log file will be unchanged. 
 
-- Initialisation of ModelState is performed in model class. In principle, this change could be performed without impacting this. The MVP does not require this. **Decision point: Do we want/need this in final product?**
+3. Must be enabled/disabled by a parameter in the config file under it's own \'\[Xios\]\' heading. 
 
-- Must be enabled/disabled by a parameter in the config file under it's own \'\[Xios\]\' heading
+4. Data can be managed by calls to methods provided in the Nextsim namespace. 
+
+Note:
+
+- Initialisation of the ModelState is performed in Model class via 'initialState(StructureFactory::stateFromFile(initialFileName));' and it could continue to be performed this way in the MVP before being copied to XIOS infrastructure. However, it may be worth considering initialising the XIOS state from data and then copying that information to the Model State...
 
 ## Design
 ### Functional Design
@@ -90,7 +94,7 @@ Users will be able to enable XIOS  via a flag in the config file. Default behavi
 
 #### Run
 
-### Arcitectural
+### Architectural
 
 #### CMake
 
@@ -102,7 +106,7 @@ Outstanding questions:
 
 ## Implementation
 
-Implementing XIOS functionality in a seperate IO handler class allows the code's purpose to be clearly defined and prevents bloat. Access to XIOS functionality should ordinarily be via the existing methods and a flag in the config file (or failure to build with the XIOS library) will determine if read/write is via XIOS.
+Implementing XIOS functionality in a separate IO handler class allows the code's purpose to be clearly defined and prevents bloat. Access to XIOS functionality should ordinarily be via the existing methods and a flag in the config file (or failure to build with the XIOS library) will determine if read/write is via XIOS.
 
 XIOS handler class will be in core/, and due to the above, dynamics and physics will not depend on the class.
 
@@ -113,7 +117,13 @@ XIOS handler will need to be able to process information regarding the grid-proc
 
 ## Integration
 
-To be added
+Interfacing with the XIOS library and XIOS calls will be made by a handler class which will be owned by model or grid (TBC). Server initialisation will be handled during XIOS class creation.
+
+A minimalist XIOS XML file will be provided in the MVP under core/src/ and XIOS state will be handled (approximately) when Model State is initialised. Xios state will need to be periodically updated. Data writes will be performed alongside Dev/Rect/Para-Grid DumpModelState methods. 
+
+Will depend on the MPI support (or create upstream impact)
+
+To be continued...
 
 ## Test Specification
 
@@ -121,15 +131,15 @@ We will want tests which both verify that the XIOS library has been installed co
 
 Unit Tests:
 - XIOS C++ Demo run inside Catch2 as part of Nextsim test suite
-    - Does it run? Np=1,2,3
-    - Can we recreate a 'golden' output file for a demo grid
-    - Can we modify data and query it?
+    - Does it run? Can the XIOS server be initialised on Np=1,2,3?
+    - Can we recreate a 'golden' output file for a demo grid (Requirement 2)
+    - Can we modify data and query it? (Requirement 4)
 
-Integration Tests:
+Integration/System Tests:
 
 - Feature Control/Access Switch
-    - Can we control useage of XIOS via switch(es) in the config file? Do outputs match in both cases?
-    - Can we compile XIOS when not linked during build?
+    - Can we control usage of XIOS via switch(es) in the config file? Do outputs match in both cases? (Requirement 3)
+    - Can we compile XIOS when not linked during build? (Requirement 1)
 
 - Dump Model Data
-    - Can we run the model for each grid type and produce the 'golden' output file (restart.nc)?
+    - Can we run the model for each grid type and produce the 'golden' output file (restart.nc)? (Requirement 2)
