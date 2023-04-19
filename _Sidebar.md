@@ -12,3 +12,7 @@ Feature Specifications By Component
 
 - Model Architecture
   - [Extensible, faster ModelArrayRefs](https://github.com/nextsimdg/nextsimdg/wiki/Extensible,-faster-ModelArrayRefs)
+
+Draft Component Specifications
+- Coupling 
+  - [NorESM coupling](https://github.com/nextsimdg/nextsimdg/wiki/Thoughts-on-NorESM-coupling)
