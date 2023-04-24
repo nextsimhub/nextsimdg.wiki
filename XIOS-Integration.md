@@ -100,6 +100,22 @@ Users will be able to enable XIOS  via a flag in the config file. Default behavi
 
 New cmake folder for the FindXios.cmake file. Suggest that this should replace the build folder and should/could be tied in with the change to simplify the CMake configuration. 
 
+#### Calendar
+
+A series of setters and getters have been created to handle the calendar properties. This removes the need for any pre-processing steps that ensure that the iodef.xml file matches the content of the Nextsim DG config file.
+
+Before accessing any calendar information, it must be set beforehand either using these methods or defined within the iodef.xml (or children). 
+
+These calendar access methods lean on [inc/my_xios.hpp](https://github.com/nextsimdg/xios_cpp_toy/blob/master/inc/my_xios.hpp) (now xios_c_interface.hpp) in the xios_cpp_toy repository. Some of the forward declarations/bindings in this list were missing, in particular for the converter functions between cxios types and strings. However, use of some of these methods proved problematic, raising Xios CExceptions. As these were undocumented and involved debugging into a third-party library, I decided to create my own converters that create the corresponding Xios data types cxios_date and cxios_duration (which behave like structs):
+
+* convertXiosDatetimeToString
+* convertStringToXiosDatetime
+* convertXiosDurationToString
+* convertStringToXiosDuration
+
+One benefit of this approach is that we already need to convert between datetime standards for Xios and Nextsim, so the cost of maintenance is not as high as it initially appears. 
+
+
 Outstanding questions: 
 
  - After implementation, what is the best way of enabling use of Nextsim-DG when XIOS cannot be installed or built or linked correctly? 
