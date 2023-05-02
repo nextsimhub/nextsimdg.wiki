@@ -12,6 +12,7 @@ Feature Specifications By Component
 
 - Model Architecture
   - [Extensible, faster ModelArrayRefs](https://github.com/nextsimdg/nextsimdg/wiki/Extensible,-faster-ModelArrayRefs)
+  - [Switching array ordering](https://github.com/nextsimdg/nextsimdg/wiki/Converting-the-to-Fortran-array-order)
 
 Draft Component Specifications
 - Coupling 
