@@ -76,17 +76,27 @@ Note:
 
 #### Build
 
-Users will need to download XIOS from the SVN server and create a local build. We will provide commands in the documentation. This is similar to how we require users to provide other dependencies e.g. Catch2. XIOS's build requires user to specify what system they are running on --- when running make_xios you must also specify the --arch flag, e.g. for a basic linux you might use:
+Users will need to download XIOS from the SVN server and create a local build (We will provide commands in the documentation). This is similar to how we require users to provide other dependencies e.g. Catch2. 
 
-` ./make_xios --arch GCC_LINUX`
+`svn checkout http://forge.ipsl.jussieu.fr/ioserver/svn/XIOS/trunk xios`
+
+XIOS's build requires user to specify what system they are running on. When running `./make_xios` you must also specify the `--arch` flag, e.g. for a basic linux you might use:
+
+`./make_xios --arch GCC_LINUX`
 
 Where the full list of architectures is available at 
 
-` ./make_xios --avail `
+`./make_xios --avail`
 
 So while we can update Nextsim-DG documentation to include the extra download and build step, the XIOS build step requires users to specify a flag on the command line. If their system is not in the list provided by XIOS, then the user will need to create a custom file to specify their system for XIOS and provide that filename when using the --arch flag.
 
-XIOS is built using FCM and therefore does not leave a .cmake file specifying how the library build was configured. This makes the find_package process in our CMake less streamlined than with Catch2. Initially, we will require users to set XIOS_DIR either an environment variable specifying build details (XIOS lib/ folder, inc/ folder) or add this to the cmake command line arguments. We will then provide a FindXios.cmake file in a cmake/ directory under the top nextsim directory and this will respond to the environment variables set by the user and will enable CMakeLists to include and link against XIOS. 
+To build on a machine that doesn't have an existing config I recommend modifying these two files:
+1. `arch/arch-GCC_LINUX.path`
+2. `arch/arch-GCC_LINUX.env`
+
+Now you can use ` ./make_xios --arch GCC_LINUX` to build the code. The additional options `--job 8 --full` are useful. The first will run with 8 processes and the second will effectively run a `make clean` before installing. This is useful if you have an existing build you want to overwrite.
+
+XIOS is built using `FCM` and therefore does not leave a `.cmake` file specifying how the library build was configured. This makes the `find_package` process in our `CMake` less streamlined than with `Catch2`. Initially, we will require users to set `XIOS_DIR` either an environment variable specifying build details (XIOS lib/ folder, inc/ folder) or add this to the cmake command line arguments. We will then provide a `FindXios.cmake` file in a `cmake/` directory under the top nextsim directory and this will respond to the environment variables set by the user and will enable `CMakeLists.txt` to include and link `XIOS`. 
 
 #### Config File
 
