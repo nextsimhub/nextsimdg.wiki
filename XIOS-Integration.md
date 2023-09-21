@@ -136,7 +136,7 @@ Nextsim-DG follows ISO 8061 standard while XIOS returns without the 'T' and 'Z'
 
 ##### Calendar Durations
 
-Nextsim-DG uses ISO 1806 duration except it uses the convention `PY-DTh:m:s` PY-DTh:m:s where D can run to 365 and h, m and s can be any int, including those larger than 24, 60 and 60 respectively. No additional padding is required where an entry is zero e.g. 10 hours can be `P0-0T10:0:0`. Use of the format `PY-M-DTh:m:s` is allowed but `1M` = 30 days and is converted to seconds internally for all calculations. We may wish to throw a warning in this scenario and we will need to translate all `M` entries to 30 days to advance duration in XIOS calendar. **We should ensure this is documented on the XIOS pages and the Nextsim-DG time/config file pages**.
+Nextsim-DG uses ISO 1806 duration except it uses the convention `PY-DTh:m:s` where D can run to 365 and h, m and s can be any int, including those larger than 24, 60 and 60 respectively. No additional padding is required where an entry is zero e.g. 10 hours can be `P0-0T10:0:0`. Use of the format `PY-M-DTh:m:s` is allowed but `1M` = 30 days and is converted to seconds internally for all calculations. We may wish to throw a warning in this scenario and we will need to translate all `M` entries to 30 days to advance duration in XIOS calendar. **We should ensure this is documented on the XIOS pages and the Nextsim-DG time/config file pages**.
 
 We should consider how we handle time in the config files for Nextsim-DG.
 
