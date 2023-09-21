@@ -94,6 +94,12 @@ To build on a machine that doesn't have an existing config I recommend modifying
 1. `arch/arch-GCC_LINUX.path`
 2. `arch/arch-GCC_LINUX.env`
 
+You will also need the following dependencies:
+* curl
+* hdf5
+* netcdf-c (optionally with `+parallel-netcdf` for full XIOS functionality)
+* netcdf-fortran
+
 Now you can use ` ./make_xios --arch GCC_LINUX` to build the code. The additional options `--job 8 --full` are useful. The first will run with 8 processes and the second will effectively run a `make clean` before installing. This is useful if you have an existing build you want to overwrite.
 
 XIOS is built using `FCM` and therefore does not leave a `.cmake` file specifying how the library build was configured. This makes the `find_package` process in our `CMake` less streamlined than with `Catch2`. Initially, we will require users to set `XIOS_DIR` either an environment variable specifying build details (XIOS lib/ folder, inc/ folder) or add this to the cmake command line arguments. We will then provide a `FindXios.cmake` file in a `cmake/` directory under the top nextsim directory and this will respond to the environment variables set by the user and will enable `CMakeLists.txt` to include and link `XIOS`. 
