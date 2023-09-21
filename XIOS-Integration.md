@@ -76,7 +76,7 @@ Note:
 
 #### Build
 
-Users will need to download XIOS from the SVN server and create a local build (We will provide commands in the documentation). This is similar to how we require users to provide other dependencies e.g. Catch2. 
+Users will need to download XIOS from the SVN server and create a local build (We will provide commands in the documentation). This is similar to how we require users to provide other dependencies e.g. `eigen`, `netcdf` etc. 
 
 `svn checkout http://forge.ipsl.jussieu.fr/ioserver/svn/XIOS/trunk xios`
 
@@ -95,14 +95,14 @@ To build on a machine that doesn't have an existing config I recommend modifying
 2. `arch/arch-GCC_LINUX.env`
 
 You will also need the following dependencies:
-* curl
-* hdf5
-* netcdf-c (optionally with `+parallel-netcdf` for full XIOS functionality)
-* netcdf-fortran
+* `curl`
+* `hdf5` (with `+cxx+fortran+hl+mpi`)
+* `netcdf-c` (with `+mpi` and optionally with `+parallel-netcdf` for full XIOS functionality)
+* `netcdf-fortran`
 
 Now you can use ` ./make_xios --arch GCC_LINUX` to build the code. The additional options `--job 8 --full` are useful. The first will run with 8 processes and the second will effectively run a `make clean` before installing. This is useful if you have an existing build you want to overwrite.
 
-XIOS is built using `FCM` and therefore does not leave a `.cmake` file specifying how the library build was configured. This makes the `find_package` process in our `CMake` less streamlined than with `Catch2`. Initially, we will require users to set `XIOS_DIR` either an environment variable specifying build details (XIOS lib/ folder, inc/ folder) or add this to the cmake command line arguments. We will then provide a `FindXios.cmake` file in a `cmake/` directory under the top nextsim directory and this will respond to the environment variables set by the user and will enable `CMakeLists.txt` to include and link `XIOS`. 
+XIOS is built using `FCM` and therefore does not leave a `.cmake` file specifying how the library build was configured. This makes the `find_package` process in our `CMake` less streamlined that other packages e.g., `netcdf`, `mpi`, `openMP` etc. Initially, we will require users to set `XIOS_DIR` either an environment variable specifying build details (XIOS lib/ folder, inc/ folder) or add this to the cmake command line arguments. We will then provide a `FindXios.cmake` file in a `cmake/` directory under the top nextsim directory and this will respond to the environment variables set by the user and will enable `CMakeLists.txt` to include and link `XIOS`. 
 
 #### Config File
 
@@ -171,7 +171,7 @@ To be continued...
 We will want tests which both verify that the XIOS library has been installed correctly by the user and doesn't produce errors at runtime and also verifies that our usage of XIOS is and continues to be correct and performing functionality/behaviours as we had intended.
 
 Unit Tests:
-- XIOS C++ Demo run inside Catch2 as part of Nextsim test suite
+- XIOS C++ Demo run inside `DocTest` as part of Nextsim test suite
     - Does it run? Can the XIOS server be initialised on Np=1,2,3?
     - Can we recreate a 'golden' output file for a demo grid (Requirement 2)
     - Can we modify data and query it? (Requirement 4)
